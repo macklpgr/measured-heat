@@ -1,0 +1,93 @@
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Checking Jump.lean
+Checking Pair.lean
+Checking Flow.lean
+Checking Endpoints.lean
+Checking Three.lean
+Checking Kernel.lean
+Checking Concavity.lean
+Checking Differential.lean
+Checking Finite.lean
+Checking Saglam.lean
+Checking Boundary.lean
+def MeasuredHeat.act.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} [Fintype ι] A x i => ∑ j, A i j * x j
+def MeasuredHeat.mass.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ℝ) → (ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] k h => ∑ i, k i * h i
+def MeasuredHeat.generator.{u_1} : {ι : Type u_1} → [DecidableEq ι] → (ι → ι → ℝ) → ι → ι → ℝ :=
+fun {ι} [DecidableEq ι] S i j => S i j - if i = j then 1 else 0
+def MeasuredHeat.gen.{u_1} : {ι : Type u_1} → [inst : Fintype ι] → (ι → ι → ℝ) → MeasuredHeat.Op ι :=
+fun {ι} [Fintype ι] A => { toFun := MeasuredHeat.act A, map_add' := ⋯, map_smul' := ⋯, cont := ⋯ }
+def MeasuredHeat.run.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → (ι → ℝ) → ℝ → ι → ℝ :=
+fun {ι} [Fintype ι] A f t => (NormedSpace.exp (t • MeasuredHeat.gen A)) f
+def MeasuredHeat.measure.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ → ℝ :=
+fun {ι} [Fintype ι] A f g t => MeasuredHeat.mass f (MeasuredHeat.run A g t)
+def MeasuredHeat.cost.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ → ℝ :=
+fun {ι} [Fintype ι] A f g x => -(√x * Real.log (MeasuredHeat.measure A f g √x))
+def MeasuredHeat.loss.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ → ℝ :=
+fun {ι} [Fintype ι] A f g t => -Real.log (MeasuredHeat.measure A f g t)
+def MeasuredHeat.Dissipative.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → Prop :=
+fun {ι} [Fintype ι] A => ∀ (v : ι → ℝ), MeasuredHeat.mass v (MeasuredHeat.act A v) ≤ 0
+MeasuredHeat.measure_support.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} (hn : ∀ (i j : ι), i ≠ j → 0 ≤ A i j)
+  {f g : ι → ℝ} (hf : ∀ (i : ι), 0 ≤ f i) (hg : ∀ (i : ι), 0 ≤ g i) {s : ℝ} (hs : 0 < s)
+  (hm : 0 < MeasuredHeat.measure A f g s) (t : ℝ) (ht : 0 < t) : 0 < MeasuredHeat.measure A f g t
+MeasuredHeat.loss_smooth.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} {f g : ι → ℝ} {t : ℝ}
+  (hsym : ∀ (i j : ι), A i j = A j i) (hm : 0 < MeasuredHeat.measure A f g t) :
+  DifferentiableAt ℝ (MeasuredHeat.loss A f g) t ∧ DifferentiableAt ℝ (deriv (MeasuredHeat.loss A f g)) t
+MeasuredHeat.finite_concave.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} {f g : ι → ℝ} [Nonempty ι]
+  (hsym : ∀ (i j : ι), A i j = A j i) (hn : ∀ (i j : ι), i ≠ j → 0 ≤ A i j) (hf : ∀ (i : ι), 0 ≤ f i)
+  (hg : ∀ (i : ι), 0 ≤ g i) (fu : MeasuredHeat.mass f f = 1) (gu : MeasuredHeat.mass g g = 1) {s : ℝ} (hs : 0 < s)
+  (hm : 0 < MeasuredHeat.measure A f g s) : ConcaveOn ℝ (Set.Ioi 0) (MeasuredHeat.cost A f g)
+MeasuredHeat.finite_differential.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} {f g : ι → ℝ} [Nonempty ι]
+  (hsym : ∀ (i j : ι), A i j = A j i) (hn : ∀ (i j : ι), i ≠ j → 0 ≤ A i j) (ha : MeasuredHeat.Dissipative A)
+  (hf : ∀ (i : ι), 0 ≤ f i) (hg : ∀ (i : ι), 0 ≤ g i) (fu : MeasuredHeat.mass f f = 1) (gu : MeasuredHeat.mass g g = 1)
+  {t : ℝ} (ht : 0 < t) (hm : 0 < MeasuredHeat.measure A f g t) :
+  |t * deriv (MeasuredHeat.loss A f g) t| ≤ MeasuredHeat.loss A f g t ∧
+    t ^ 2 * deriv (deriv (MeasuredHeat.loss A f g)) t ≤
+        MeasuredHeat.loss A f g t - t * deriv (MeasuredHeat.loss A f g) t ∧
+      MeasuredHeat.loss A f g t - t * deriv (MeasuredHeat.loss A f g) t ≤ 2 * MeasuredHeat.loss A f g t
+MeasuredHeat.log_inequality.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} {f g : ι → ℝ} [Nonempty ι]
+  (hsym : ∀ (i j : ι), A i j = A j i) (hn : ∀ (i j : ι), i ≠ j → 0 ≤ A i j) (ha : MeasuredHeat.Dissipative A)
+  (hf : ∀ (i : ι), 0 ≤ f i) (hg : ∀ (i : ι), 0 ≤ g i) (fu : MeasuredHeat.mass f f = 1) (gu : MeasuredHeat.mass g g = 1)
+  {t : ℝ} (ht : 0 < t) (hm : 0 < MeasuredHeat.measure A f g t) :
+  2 * Real.log (MeasuredHeat.measure A f g t) ≤ t ^ 2 * deriv (deriv fun x => Real.log (MeasuredHeat.measure A f g x)) t
+MeasuredHeat.saglam.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] [Nonempty ι] {S : ι → ι → ℝ} {f g : ι → ℝ}
+  (hsym : ∀ (i j : ι), S i j = S j i) (hn : ∀ (i j : ι), 0 ≤ S i j) (hr : ∀ (i : ι), ∑ j, S i j ≤ 1)
+  (hf : ∀ (i : ι), 0 ≤ f i) (hg : ∀ (i : ι), 0 ≤ g i) (fu : ∑ i, f i * f i = 1) (gu : ∑ i, g i * g i = 1) {t : ℝ}
+  (ht : 0 < t) (hm : 0 < MeasuredHeat.measure (MeasuredHeat.generator S) f g t) :
+  2 * Real.log (MeasuredHeat.measure (MeasuredHeat.generator S) f g t) ≤
+    t ^ 2 * deriv (deriv fun x => Real.log (MeasuredHeat.measure (MeasuredHeat.generator S) f g x)) t
+'MeasuredHeat.jump_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.duration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.pair_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.compare_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.heat_concave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.measure_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.finite_concave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.loss_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.finite_differential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.log_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.saglam' depends on axioms: [propext, Classical.choice, Quot.sound]
+def MeasuredHeat.NearlyLogConvex : (ℝ → ℝ) → Prop :=
+fun u =>
+  (∀ (t : ℝ), 0 < t → 0 < u t ∧ u t ≤ 1) ∧
+    ContDiffOn ℝ 2 (fun t => Real.log (u t)) (Set.Ioi 0) ∧
+      ∀ (t : ℝ), 0 < t → 2 * Real.log (u t) ≤ t ^ 2 * deriv (deriv fun x => Real.log (u x)) t
+MeasuredHeat.log_C2.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} {f g : ι → ℝ} {t : ℝ}
+  (hm : 0 < MeasuredHeat.measure A f g t) : ContDiffAt ℝ 2 (fun x => Real.log (MeasuredHeat.measure A f g x)) t
+MeasuredHeat.boundary_inequality.{u_1} {ι : Type u_1} [Fintype ι] {A : ι → ι → ℝ} {f g : ι → ℝ} [Nonempty ι]
+  (hsym : ∀ (i j : ι), A i j = A j i) (hn : ∀ (i j : ι), i ≠ j → 0 ≤ A i j) (ha : MeasuredHeat.Dissipative A)
+  (hf : ∀ (i : ι), 0 ≤ f i) (hg : ∀ (i : ι), 0 ≤ g i) (fu : MeasuredHeat.mass f f = 1) (gu : MeasuredHeat.mass g g = 1)
+  {t : ℝ} (ht : 0 ≤ t) :
+  have u := MeasuredHeat.measure A f g;
+  2 * u t ^ 2 * Real.log (u t) ≤ t ^ 2 * (u t * deriv (deriv u) t - deriv u t ^ 2)
+MeasuredHeat.saglam_dichotomy.{u_1} {ι : Type u_1} [Fintype ι] {f g : ι → ℝ} [Nonempty ι] [DecidableEq ι]
+  {S : ι → ι → ℝ} (hsym : ∀ (i j : ι), S i j = S j i) (hn : ∀ (i j : ι), 0 ≤ S i j) (hr : ∀ (i : ι), ∑ j, S i j ≤ 1)
+  (hf : ∀ (i : ι), 0 ≤ f i) (hg : ∀ (i : ι), 0 ≤ g i) (fu : ∑ i, f i * f i = 1) (gu : ∑ i, g i * g i = 1) :
+  (∀ (t : ℝ), 0 < t → MeasuredHeat.measure (MeasuredHeat.generator S) f g t = 0) ∨
+    MeasuredHeat.NearlyLogConvex (MeasuredHeat.measure (MeasuredHeat.generator S) f g)
+'MeasuredHeat.log_C2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.boundary_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeasuredHeat.saglam_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean default kernel accepts the solution

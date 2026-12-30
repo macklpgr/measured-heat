@@ -1,0 +1,424 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=25mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{coal}{HTML}{242424}\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={Concavity of measured heat},pdfauthor={Mack Grenfell},pdfsubject={Reversible semigroups, heat kernel estimates and communication complexity},linkcolor=coal,citecolor=coal,urlcolor=coal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape Concavity of measured heat}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\newtheoremstyle{article}{8pt}{8pt}{\itshape}{}{\color{coal}\bfseries}{.}{.5em}{}
+\theoremstyle{article}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\nn}[1]{\lVert#1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1em}
+\linespread{1.02}
+\widowpenalty=10000 \clubpenalty=10000
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\usepackage{booktabs}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries Concavity of measured heat\par}
+\vspace{9pt}
+{\color{slate}Mack Grenfell\hfill 30 December 2026\par}
+\vspace{13pt}
+\small\textbf{Abstract.}
+For a positivity-preserving self-adjoint contraction semigroup,
+measure the heat between two nonnegative unit vectors at time $t$.
+If the measurement is nonzero, its negative logarithm multiplied
+by $t$ is concave as a function of $t^2$. This proves a conjecture
+of Sa\u glam and gives the optimal second derivative bound. The
+proof fixes a probability flow while changing its duration. We
+also give a separate one-way protocol that contradicts the proposed
+Gap Hamming Distance bound under minimum communication cost
+and a lower-bound constant uniform in the error.\par
+\endgroup
+
+\section{Sa\u glam's continuous-time conjecture}\label{sec:saglam}
+
+Sa\u glam \cite[Conjecture~VI.1, p.~977]{saglam} asked whether
+$u(t)=\langle f,e^{t(S-I)}g\rangle$ satisfies
+$t^2(\log u)''\ge 2\log u$ for symmetric substochastic $S$ and
+nonnegative unit vectors $f,g$. The conjecture is numbered 6.1 in
+the arXiv version. We prove the following stronger assertion.
+
+\begin{theorem}\label{thm:saglam}
+Let $A$ be a real symmetric matrix with nonnegative off-diagonal entries
+and $\lambda_{\max}(A)\le0$. Let $f,g$ be nonnegative Euclidean unit
+vectors. If $u(t)=\langle f,e^{tA}g\rangle$ is positive for one
+$t>0$, it is positive for every $t>0$. Write $s(t)=-\log u(t)$.
+Then
+\[
+ x\longmapsto \sqrt{x}\,s(\sqrt{x})\quad\text{is concave on }(0,\infty).
+\]
+Consequently
+\begin{equation}\label{eq:sharp-time}
+ |t s'(t)|\le s(t),\qquad
+ t^2 s''(t)\le s(t)-t s'(t)\le 2s(t).
+\end{equation}
+The constant two in the final bound is optimal even for continuous-time
+simple walk on finite cycles.
+\end{theorem}
+
+A symmetric substochastic $S$ gives such an $A=S-I$.
+If the supports lie in disconnected components so that $u$ vanishes
+identically, no assertion involving $\log u$ is defined.
+All logarithmic statements concern positive times with nonzero
+measurement. The finite-dimensional conjecture in the equivalent
+form $t^2(uu''-(u')^2)\ge 2u^2\log u$ extends continuously to
+zero measurements and time zero, setting $0^2\log0=0$.
+
+\begin{proof}
+Adding a scalar multiple of the identity makes $A$ entrywise nonnegative.
+The exponential series then proves the support assertion, while the
+spectral bound gives $u\le1$. First take $f,g$ strictly positive.
+
+\paragraph{A variational identity.}
+Use a time parameter $r\in[0,1]$ and keep $t>0$ as the duration.
+For $i\ne j$ join $i$ to $j$ when $A_{ij}>0$.
+Let $\mu(r)$ be a continuously differentiable curve of strictly
+positive probability vectors, and let $J_{ij}(r)=-J_{ji}(r)$ be
+continuous currents on these edges, zero elsewhere, with
+\[
+ \dot\mu_i=-\sum_j J_{ij}.
+\]
+For $c>0$ put
+\[
+ \Psi_t(J,c)=\sup_{z\in\mathbb R}
+ \{Jz-2tc(\cosh z-1)\},\qquad
+ c_{ij}=A_{ij}\sqrt{\mu_i\mu_j}.
+\]
+Define $D(a\Vert b)=\sum_i a_i\log(a_i/b_i)$ and interpret squares
+and square roots of vectors coordinatewise. We claim that $s(t)$
+is the minimum, over such curves and currents, of
+\begin{align}
+ \mathcal A_t(\mu,J)
+ &=\tfrac12 D(\mu(0)\Vert f^2)+\tfrac12 D(\mu(1)\Vert g^2)
+ \nonumber\\
+ &\quad+\int_0^1\left[
+ t\langle\sqrt\mu,-A\sqrt\mu\rangle
+ +\sum_{i<j:\,A_{ij}>0}\Psi_t(J_{ij},c_{ij})\right]dr.
+ \label{eq:variational-heat}
+\end{align}
+Here $\langle\sqrt\mu,-A\sqrt\mu\rangle\ge0$ by hypothesis.
+
+To check the claim put $h(r)=e^{(1-r)tA}g$ and
+$\theta_i=\log(h_i/\sqrt{\mu_i})$. In each supremum take
+$z=\theta_j-\theta_i$. The current terms sum to
+$\sum_i\dot\mu_i\theta_i$. The remaining terms in the integrand become
+\[
+ -t\sum_i \mu_i\frac{(Ah)_i}{h_i}=\sum_i\mu_i\frac{\dot h_i}{h_i},
+\]
+using $c_{ij}e^{\theta_j-\theta_i}=A_{ij}\mu_i h_j/h_i$.
+Since $\sum_i\dot\mu_i=0$, this bounds the integrand below by
+\[
+ \frac{d}{dr}\sum_i\mu_i\log(h_i/\sqrt{\mu_i}).
+\]
+Integrating and adding the two endpoint terms gives
+\[
+ \mathcal A_t(\mu,J)\ge
+ s(t)+D\left(\mu(0)\,\middle\Vert\,
+          \frac{f h(0)}{u(t)}\right)\ge s(t).
+\]
+For equality take $k(r)=e^{rtA}f$ and
+\[
+ \mu_i=\frac{k_i h_i}{u(t)},\qquad
+ J_{ij}=\frac{t A_{ij}}{u(t)}(k_i h_j-k_j h_i).
+\]
+These solve the continuity equation by differentiation, and
+$\sum_i k_i h_i=u(t)$ by symmetry. Moreover
+$J_{ij}=2tc_{ij}\sinh(\theta_j-\theta_i)$, so every supremum is attained
+at our test value and the initial relative entropy vanishes.
+This proves \eqref{eq:variational-heat}.
+
+\paragraph{Changing the duration.}
+Keep $\mu,J$ fixed. Each endpoint term multiplied by $t$ is concave
+in $x=t^2$, and the quadratic form multiplied by $t^2$ is linear in
+$x$. For the remaining term put $z=\operatorname{arsinh}(J/(2tc))$.
+At fixed $J,c$ we have
+\[
+ \Psi_t=Jz-2tc(\cosh z-1),\qquad
+ \partial_t\Psi_t=-2c(\cosh z-1),\qquad
+ t^2\partial_t^2\Psi_t=J\tanh z.
+\]
+Hence
+\[
+ \frac{d^2}{dx^2}\bigl(t\Psi_t(J,c)\bigr)
+ =\frac{t^2\partial_t^2\Psi_t+t\partial_t\Psi_t-\Psi_t}{4t^3}
+ =\frac{J(\tanh z-z)}{4t^3}\le0.
+\]
+The admissible set in \eqref{eq:variational-heat} is independent of
+$t$. Taking an infimum of concave functions proves concavity for
+$t s(t)$ as a function of $t^2$. Approximate nonnegative $f,g$
+by strictly positive unit vectors and pass to the pointwise limit.
+
+A nonnegative differentiable concave function $F$ on $(0,\infty)$
+satisfies $0\le xF'(x)\le F(x)$ by its tangent lines.
+For $F(x)=t s(t)$ this gives $|ts'|\le s$. Differentiating once more,
+$4t^3 F''(x)=t^2 s''+ts'-s\le0$. This proves \eqref{eq:sharp-time}.
+\end{proof}
+
+\paragraph{Sharpness.}
+Take the cycle of length $4n^4$, simple walk of rate one, and two
+point masses separated by $d=n^3$ steps. Write $s_n$ for the resulting
+negative log measurement. Uniformly for $1\le a\le2$,
+\[
+ n^{-2}s_n(a n^4)\longrightarrow\frac1{2a}.
+\]
+Indeed the displacement on the line is the difference of independent
+Poisson variables of mean $t/2$, $t=a n^4$. Chernoff's bound with
+parameter $y=\operatorname{arsinh}(d/t)$ gives exponent
+$-dy+t(\cosh y-1)=-d^2/(2t)+O(d^4/t^3)$.
+For the matching lower estimate tilt by $y$. The new means
+$te^{\pm y}/2$ differ by exactly $d$, so taking their integer parts
+attains this difference with probability at least $c/t$ by Stirling's
+formula. Undo the tilt. Other representatives on the cycle contribute
+$O(e^{-c n^4})$ by the same exponential bound.
+
+If $t^2s''\le C s$ held uniformly, it would also hold in variable $a$
+for these rescaled functions. Multiply by any smooth nonnegative test
+function compactly supported in $(1,2)$, integrate twice by parts
+on the left, and pass to the limit. The function $1/(2a)$ satisfies
+$a^2(1/(2a))''=2/(2a)$, forcing $C\ge2$.
+
+\begin{corollary}\label{cor:saglam-general}
+Let $(P_t)_{t\ge0}$ be a strongly continuous semigroup of
+self-adjoint, positivity-preserving contractions on $L^2(X,m)$.
+For nonnegative unit vectors $f,g$ set
+$u(t)=\langle f,P_tg\rangle$.
+If $u$ is positive at any positive time, it is positive at every
+positive time, and all conclusions of Theorem~\ref{thm:saglam} hold.
+In particular
+\begin{equation}\label{eq:saglam-shift}
+ (a/b)s(a)\le s(b)\le (b/a)s(a)\qquad(0<a\le b).
+\end{equation}
+\end{corollary}
+\begin{proof}
+The last inequality follows in finite dimensions from the first
+derivative bound in \eqref{eq:sharp-time}. Thus under pointwise limits
+of measurements, positivity at one positive time forces positivity at
+all positive times. In that case the concavity passes to the limit.
+
+Fix $\delta>0$ and set $B=P_\delta$. Use orthogonal projections $Q_n$
+onto the spans of normalized indicators of finitely many pairwise
+disjoint sets of finite positive measure, chosen to converge to the
+identity on $f,g,Bg,B^2g,\ldots$. For example, approximate the first
+$n$ functions to within $1/n$ by simple functions of finite-measure
+support and use their common refinement. On the indicated finite
+space $Q_n B Q_n$ is a symmetric entrywise nonnegative contraction.
+Apply Theorem~\ref{thm:saglam} to $(Q_n B Q_n-I)/\delta$ there,
+using normalized projections of $f,g$. At each fixed integer $k$,
+$(Q_n B Q_n)^k Q_ng\to B^k g$ by induction and contraction.
+The exponential series therefore gives pointwise convergence of the
+measurements to those of
+\[
+ \exp(t(B-I)/\delta)
+ =e^{-t/\delta}\sum_{k\ge0}\frac{(t/\delta)^k}{k!}P_{k\delta}.
+\]
+As $\delta\downarrow0$ this converges strongly to $P_t$, since
+$\delta$ times a Poisson variable of mean $t/\delta$ converges in
+probability to $t$ and the orbit is bounded and continuous.
+The limit argument gives both positivity and concavity. By the
+spectral theorem the orbit is smooth for positive times, so the
+differential bounds follow as before.
+\end{proof}
+
+For a symmetric heat kernel $p_t$ satisfying the semigroup identity,
+take $f,g$ to be normalized kernels at positive times $a,b$ from
+$x,y$, respectively. Provided the diagonal factors are finite and
+positive and the numerator is nonzero, the result applies to
+\[
+ u(t)=\frac{p_{t+a+b}(x,y)}
+ {\sqrt{p_{2a}(x,x)\,p_{2b}(y,y)}}.
+\]
+This accounts for the normalization when a point mass is not in
+$L^2$. On atoms of finite positive mass one can instead use normalized
+indicators directly.
+
+The same concavity and \eqref{eq:saglam-shift} hold for
+$s(t)=-\log N(P_tf)$ for nonnegative unit $f$ whenever $N$ is a norm on real $L^2$ satisfying
+$N(z)=N(|z|)$ and $N(z)\le\|z\|_2$.
+Indeed $N(P_tf)$ is the supremum of the corresponding measurements
+over nonnegative dual tests $g$ of $L^2$ norm at most one.
+To see this use a norming functional for $N$, which is continuous in
+$L^2$, and take the absolute value of its representing vector.
+The resulting test is still dual feasible by testing against all
+choices of signs. A non-unit test adds $-\log\|g\|_2\ge0$ to
+the normalized cost, whose product with $t$ is concave in $t^2$.
+Take the infimum of these costs, omitting identically zero
+measurements. The ratio bounds pass to the infimum as well.
+
+
+\paragraph{The variational precedent.}
+The hyperbolic cosine action has an established role in large
+deviations of reversible jumps \cite[Theorem~3.3 and (4.5)]{mpr}.
+The current and force duality in \cite[(15)--(18)]{kjz}
+and the account in \cite[\S3.2]{prst} give this structure explicitly.
+For diffusion references, derivatives of the entropic cost with
+fixed endpoint laws are studied in \cite{ct}. In the quadratic
+action of \cite[\S5]{mtv} the cost of a fixed competitor is
+affine in the squared noise parameter. Our measurement leaves
+the endpoint laws free with two entropy penalties. For the
+nonquadratic jump contribution the sign of $J(\tanh z-z)$ in
+the duration calculation above supplies concavity. This feature
+passes to general symmetric semigroups.
+
+\section{The stated implication for Gap Hamming Distance}\label{sec:gap}
+
+Sa\u glam \cite[Conjecture~V.3 and Theorem~VI.2]{saglam} proposed a
+communication lower bound and stated that it follows from the heat
+conjecture, referring to an analogy with Theorem~I.8 there.
+We give an independent counterexample to the proposed bound.
+Two conventions matter. We take the minimum over protocols of
+worst-case bit cost subject to the specified error, as in the
+fixed-round definition on p.~974. The unrestricted definition there
+says maximum, which would allow unbounded padding. We also take the
+implied constant in the lower bound to be uniform in the error.
+Under these conventions the stated implication cannot hold.
+The exact threshold problem of Theorem~I.8 has a different promise.
+
+Alice and Bob hold $x,y\in\{0,1\}^n$. Under the promise
+$d_H(x,y)\le k$ or $d_H(x,y)\ge k+\sqrt k$, they must tell which
+holds. The proposed lower bound is $\Omega(k\log(1/\delta))$ bits
+for worst-case error $\delta$ when $k<\delta n$.
+
+\begin{proposition}\label{prop:gap}
+For every sufficiently large integer $k$, all $n$ and $0<\delta\le1/3$,
+put $L=\log(8/\delta)$. A one-way protocol uses
+\[
+ O(k\log L+\sqrt{k}\,L)
+\]
+bits. Private randomness adds at most $O(\log n+L)$ bits.
+If $k<\delta n$ and $\log(1/\delta)\ge\sqrt k\log k$, the
+shared-randomness bound has optimal order even with unrestricted
+interaction.
+\end{proposition}
+
+The public cost is $o(k\log(1/\delta))$ whenever $k\to\infty$ and
+$\delta\to0$. For example take $n=k^3$ and $\delta=1/k$. Even
+privately the cost is $O(k\log\log k)$ against the proposed
+$\Omega(k\log k)$. We do not determine the optimum in that example.
+
+\begin{proof}
+Parity bucketing is classical \cite[\S3]{huang}, and the number of
+odd buckets is used for exact thresholds in \cite[Lemma~5.4]{bbg}.
+Here we can tolerate many collisions by centering this number at
+its mean and controlling the fluctuations.
+
+Using shared randomness, independently assign each coordinate
+uniformly to one of $m=\lceil256 k L e^{16L/\sqrt{k}}\rceil$ buckets.
+Each party forms its vector of bucket parities. Write $w$ for the
+bitwise difference of the two vectors. At Hamming distance $d$,
+the weight of $w$ has the law of $W_d$, starting at zero and moving
+from $i$ to $i-1$ with probability $i/m$, to $i+1$ otherwise.
+Put $b=1-2/m$. Then
+\[
+ a_d=\mathbb E W_d=\frac m2(1-b^d).
+\]
+For $g=\lceil\sqrt k\rceil$ we have
+$a_{k+g}-a_k=\sum_{i=k}^{k+g-1} b^i\ge\sqrt k/2$ since $b^{2k}\ge1-4k/m$. Take $a=(a_k+a_{k+g})/2$.
+
+For $d\le2k$ we have $W_d-a_d=\sum_{i=1}^d b^{d-i}\xi_i$,
+where $\xi_i=W_i-1-bW_{i-1}$ has conditional mean zero given the
+past, modulus at most two and conditional variance at most
+$4W_{i-1}/m\le4(i-1)/m$. The bound
+$e^x\le1+x+x^2 e^{|x|}/2$ and successive conditioning give
+\[
+ \mathbb E e^{\pm\lambda(W_d-a_d)}
+ \le\exp(4\lambda^2 e^{2\lambda}k^2/m).
+\]
+Take $\lambda=8L/\sqrt k$. The exponent on the right is at most $L$,
+whereas $\lambda\sqrt k/4=2L$. Thus the chance of deviation by at
+least $\sqrt k/4$ is at most $2e^{-L}=\delta/4$.
+
+For each parity the laws of $W_d$ increase stochastically with $d$.
+Indeed a coupling starting from zero and from a random state of law
+$W_2$ preserves order because different states of the same parity
+are at least two apart, and equal states can move together.
+Hence the lower tail at any $d\ge k+g$ is bounded by that at $k+g$
+or $k+g+1$. Both indices are at most $2k$ for large $k$.
+It follows that the test $|w|\le a$ has error at most $\delta/4$
+on every promised input.
+
+It remains to perform the test with a short message.
+Let $\mathcal B$ be the binary vectors of length $m$ and weight at
+most $a$. Use an independent uniform binary matrix with $m$ columns
+and $\ell=\lceil\log_2|\mathcal B|+\log_2(4/\delta)\rceil$ rows.
+Alice sends its product with her parity vector over $\mathbb F_2$.
+Bob adds the product with his own vector, obtaining the image of $w$,
+and reports the near case if this lies in the image of $\mathcal B$.
+For fixed $w\notin\mathcal B$, a union bound over $\mathcal B$
+bounds the extra error by $|\mathcal B|2^{-\ell}\le\delta/4$.
+Since $a\le k+g\le 2k$, we have
+$|\mathcal B|\le (em/(2k))^{2k}$ by the binomial theorem.
+This gives the stated bit count. The model permits unlimited local
+computation.
+
+For the private version choose a power of two $M$ between
+$Cn/\delta^2$ and $2Cn/\delta^2$, with $C$ sufficiently large.
+Draw $M$ independent public seeds. On each promised input Hoeffding's
+inequality gives probability at most $\exp(-M\delta^2/2)$ that
+empirical error exceeds $\delta$. A union bound over at most $4^n$
+pairs gives a fixed list working for all pairs. Alice chooses an
+index privately and sends it too.
+
+For the lower bound take $q=\lfloor k/g\rfloor$, $r=k-gq$,
+$N=\lfloor(n-r)/g\rfloor$. Repeat each bit of two length-$N$
+strings $g$ times and append $r$ fixed mismatches, padding the
+rest equally. This reduces the exact threshold $q$ versus $q+1$
+to our gap. By Blais, Brody and Ghazi \cite[Theorem~1.2]{bbg}
+the former requires at least
+\[
+ \Omega\left(\min\left\{\log\binom{N}{q},q\log(1/\delta)\right\}\right)
+\]
+even in information cost, which is bounded by communication.
+Here $N\ge q/\delta-2$, $q\asymp\sqrt k$ and
+$\binom Nq\ge(N/q)^q$. Thus the lower bound is
+$\Omega(\sqrt k\log(1/\delta))$. At $\log(1/\delta)\ge\sqrt k\log k$
+the first term of the upper bound is absorbed by the second,
+since $(\log L)/L$ decreases for large $L$.
+\end{proof}
+
+A difficulty with a direct continuous-time analogy is that a rate-one
+cube walk at time $k$ makes a Poisson number of flips with standard
+deviation $\sqrt k$. For $n=k^3$ the probability of a repeated
+coordinate is $O(1/k)$, so this one law places probabilities bounded
+away from zero on both sides of the promise by the central limit
+theorem. This observation is separate from the counterexample.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{bbg} E. Blais, J. Brody and B. Ghazi.
+\href{https://people.csail.mit.edu/badih/papers/inf_comp_hd.pdf}{The information complexity of Hamming distance}. APPROX/RANDOM 2014.
+\bibitem{huang} W. Huang, Y. Shi, S. Zhang and Y. Zhu.
+\href{https://www.cse.cuhk.edu.hk/~syzhang/papers/Hamming.pdf}{The communication complexity of the Hamming distance problem}. Inf. Process. Lett. 99 (2006), 149--153.
+\bibitem{ct} G. Conforti and L. Tamanini.
+\href{https://arxiv.org/abs/1912.10555}{A formula for the time derivative of the entropic cost and applications}. 2019.
+\bibitem{kjz} M. Kaiser, R. L. Jack and J. Zimmer.
+\href{https://arxiv.org/abs/1708.01453}{Canonical structure and orthogonality of forces and currents in irreversible Markov chains}. 2017.
+\bibitem{mpr} A. Mielke, D. R. M. Renger and M. A. Peletier.
+\href{https://arxiv.org/abs/1312.7591}{On the relation between gradient flows and the large-deviation principle, with applications to Markov chains and diffusion}. 2013.
+\bibitem{mtv} L. Monsaingeon, L. Tamanini and D. Vorotnikov.
+\href{https://arxiv.org/abs/2012.12005}{The dynamical Schr\"odinger problem in abstract metric spaces}. 2020.
+\bibitem{prst} M. A. Peletier, R. Rossi, G. Savar\'e and O. Tse.
+\href{https://arxiv.org/abs/2006.10624}{Jump processes as generalized gradient flows}. 2020.
+\bibitem{saglam} M. Sa\u glam.
+\href{https://ieee-focs.org/FOCS-2018-Papers/pdfs/59f967.pdf\#page=10}{Near log-convexity of measured heat in (discrete) time and consequences}.
+IEEE FOCS 2018, 967--978. Conjectures V.3 and VI.1, Theorem VI.2,
+pp.~976--977. Also \href{https://arxiv.org/abs/1808.06717}{arXiv:1808.06717},
+Conjectures 5.3 and 6.1, Theorem 6.2.
+\end{thebibliography}
+\noindent{\footnotesize Preprint generated by OpenAI Codex under
+Mack Grenfell's direction. Independent AI reviews and numerical tests
+cover selected arguments and identities. No human verification or
+peer review is claimed.}
+\end{document}
